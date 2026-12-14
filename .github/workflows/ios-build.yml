@@ -1,0 +1,116 @@
+
+name: NativeDeviceExplorer - iOS Build
+
+on:
+  push:
+    branches:
+      - ios-development
+  pull_request:
+    branches:
+      - ios-development
+      - main
+  workflow_dispatch:
+
+jobs:
+  ios-build:
+    name: Build and Run iOS Simulator
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+          cache: npm
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Install Ruby dependencies
+        run: bundle install
+
+      - name: Install CocoaPods
+        run: bundle exec pod install --project-directory=ios
+
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+
+      - name: Build iOS Simulator app
+        run: |
+          set -o pipefail
+
+          xcodebuild \
+            -workspace ios/NativeDeviceExplorer.xcworkspace \
+            -scheme NativeDeviceExplorer \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/NativeDeviceExplorerBuild" \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee ios-build.log
+
+      - name: Boot iOS Simulator and launch app
+        run: |
+          DEVICE_UDID=$(xcrun simctl list devices available \
+            | awk -F '[()]' '/iPhone/ {print $2; exit}')
+
+          if [ -z "$DEVICE_UDID" ]; then
+            echo "No available iPhone Simulator found"
+            exit 1
+          fi
+
+          echo "Simulator UDID: $DEVICE_UDID"
+
+          xcrun simctl boot "$DEVICE_UDID" || true
+          xcrun simctl bootstatus "$DEVICE_UDID" -b
+
+          APP_PATH="$RUNNER_TEMP/NativeDeviceExplorerBuild/Build/Products/Debug-iphonesimulator/NativeDeviceExplorer.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "NativeDeviceExplorer.app not found"
+            exit 1
+          fi
+
+          BUNDLE_ID=$(xcodebuild \
+            -workspace ios/NativeDeviceExplorer.xcworkspace \
+            -scheme NativeDeviceExplorer \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -showBuildSettings \
+            | awk -F ' = ' '/ PRODUCT_BUNDLE_IDENTIFIER = / {print $2; exit}')
+
+          if [ -z "$BUNDLE_ID" ]; then
+            echo "Could not determine bundle identifier"
+            exit 1
+          fi
+
+          echo "Bundle ID: $BUNDLE_ID"
+
+          xcrun simctl install "$DEVICE_UDID" "$APP_PATH"
+          xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
+
+          sleep 15
+
+          xcrun simctl io "$DEVICE_UDID" screenshot ios-simulator.png
+
+      - name: Upload iOS build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NativeDeviceExplorer-iOS-Results
+          path: |
+            ios-build.log
+            ios-simulator.png
+          if-no-files-found: warn
+          retention-days: 14
