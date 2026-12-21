@@ -30,6 +30,7 @@ const HomeScreen = () => {
   const [loading, setLoading] = useState<LoadingAction>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [isDemoRunning, setIsDemoRunning] = useState(false);
   // Chuyển lỗi native thành thông báo dễ đọc.
 const getErrorMessage = (error: unknown): string => {
   if (typeof error === 'object' && error !== null) {
@@ -126,55 +127,46 @@ useEffect(() => {
     new Promise<void>(resolve => setTimeout(resolve, ms));
 
   const runDemo = async () => {
+    setIsDemoRunning(true);
+
+    // Khởi tạo màn hình trống.
     setDeviceInfo(null);
     setBatteryLevel(null);
     setIsCharging(null);
     setErrorMessage(null);
+    setLoading(null);
 
-    // Chờ màn hình hiển thị.
+    // Chờ 2,5 giây.
     await wait(2500);
     if (cancelled) return;
 
-// 1. Get Device Info
-setLoading('device');
+    // CHỨC NĂNG 1: GET DEVICE INFO
+    setLoading('device');
 
-try {
-  const device = await DeviceInfoModule.getDeviceInfo();
+    try {
+      const device = await DeviceInfoModule.getDeviceInfo();
 
-  console.log('iOS Device Info result:', device);
+      if (cancelled) return;
 
-  if (cancelled) return;
+      setDeviceInfo(device);
+    } catch (error: unknown) {
+      if (cancelled) return;
 
-  if (!device || typeof device !== 'object') {
-    throw new Error('Native Module returned invalid device information.');
-  }
+      setErrorMessage(
+        `Get Device Info failed: ${getErrorMessage(error)}`,
+      );
+    } finally {
+      if (!cancelled) setLoading(null);
+    }
 
-  setDeviceInfo({
-    platform: device.platform,
-    model: device.model,
-    osVersion: device.osVersion,
-    manufacturer: device.manufacturer,
-    deviceName: device.deviceName,
-  });
-} catch (error: unknown) {
-  console.log('Get Device Info error:', error);
-
-  if (cancelled) return;
-
-  setErrorMessage(
-    `Get Device Info failed: ${getErrorMessage(error)}`,
-  );
-} finally {
-  if (!cancelled) {
-    setLoading(null);
-  }
-}
-
+    // Giữ kết quả 5 giây.
     await wait(5000);
     if (cancelled) return;
 
-    // 2. Get Battery Level
+    // Xóa kết quả chức năng 1.
     setDeviceInfo(null);
+
+    // CHỨC NĂNG 2: GET BATTERY LEVEL
     setLoading('battery');
     setErrorMessage(null);
 
@@ -189,9 +181,7 @@ try {
         level < 0 ||
         level > 1
       ) {
-        throw new Error(
-          `Invalid battery level: ${level}. Expected 0 to 1.`,
-        );
+        throw new Error(`Battery level unavailable: ${level}`);
       }
 
       setBatteryLevel(level);
@@ -208,10 +198,12 @@ try {
     await wait(5000);
     if (cancelled) return;
 
-    // 3. Check Charging Status
+    // Xóa kết quả chức năng 2.
     setBatteryLevel(null);
-    setLoading('charging');
     setErrorMessage(null);
+
+    // CHỨC NĂNG 3: CHECK CHARGING STATUS
+    setLoading('charging');
 
     try {
       const charging = await DeviceInfoModule.isCharging();
@@ -230,6 +222,10 @@ try {
     }
 
     await wait(5000);
+
+    if (!cancelled) {
+      setIsDemoRunning(false);
+    }
   };
 
   runDemo();
@@ -258,21 +254,21 @@ try {
           title="Get Device Info"
           onPress={handleGetDeviceInfo}
           loading={loading === 'device'}
-          disabled={isLoading}
+          disabled={isLoading || isDemoRunning}
         />
 
         <ActionButton
           title="Get Battery Level"
           onPress={handleGetBatteryLevel}
           loading={loading === 'battery'}
-          disabled={isLoading}
+          disabled={isLoading || isDemoRunning}
         />
 
         <ActionButton
           title="Check Charging Status"
           onPress={handleCheckCharging}
           loading={loading === 'charging'}
-          disabled={isLoading}
+          disabled={isLoading || isDemoRunning}
         />
       </View>
 
