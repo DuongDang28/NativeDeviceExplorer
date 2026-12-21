@@ -1,4 +1,3 @@
-
 import React, {useEffect, useState} from 'react';
 import {
   ActivityIndicator,
@@ -136,7 +135,7 @@ const HomeScreen = () => {
       setLoading(null);
 
       // Wait 2.5 seconds
-      await wait(2500);
+      await wait(10000);
       if (cancelled) return;
 
       // =====================================
