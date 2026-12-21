@@ -127,24 +127,33 @@ useEffect(() => {
   const wait = (ms: number) =>
     new Promise<void>(resolve => setTimeout(resolve, ms));
 
-  const runDemo = async () => {
-    await wait(2500);
-    if (cancelled) return;
+const runDemo = async () => {
+  // Đảm bảo màn hình bắt đầu ở trạng thái trống.
+  setDeviceInfo(null);
+  setBatteryLevel(null);
+  setIsCharging(null);
+  setErrorMessage(null);
+  setLoading(null);
 
-    // Chức năng 1: Get Device Info
-    await handleGetDeviceInfo();
-    await wait(5000);
-    if (cancelled) return;
+  await wait(2500);
+  if (cancelled) return;
 
-    // Chức năng 2: Get Battery Level
-    await handleGetBatteryLevel();
-    await wait(5000);
-    if (cancelled) return;
+  // Chức năng 1: Get Device Info
+  await handleGetDeviceInfo();
+  await wait(5000);
+  if (cancelled) return;
 
-    // Chức năng 3: Check Charging Status
-    await handleCheckCharging();
-    await wait(5000);
-  };
+  // Chức năng 2: Get Battery Level
+  setDeviceInfo(null);
+  await handleGetBatteryLevel();
+  await wait(5000);
+  if (cancelled) return;
+
+  // Chức năng 3: Check Charging Status
+  setBatteryLevel(null);
+  await handleCheckCharging();
+  await wait(5000);
+};
 
   runDemo();
 
