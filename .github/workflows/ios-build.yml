@@ -53,7 +53,7 @@ jobs:
           xcodebuild \
             -workspace ios/NativeDeviceExplorer.xcworkspace \
             -scheme NativeDeviceExplorer \
-            -configuration Debug \
+            -configuration Release \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/NativeDeviceExplorerBuild" \
@@ -75,7 +75,7 @@ jobs:
           xcrun simctl boot "$DEVICE_UDID" || true
           xcrun simctl bootstatus "$DEVICE_UDID" -b
 
-          APP_PATH="$RUNNER_TEMP/NativeDeviceExplorerBuild/Build/Products/Debug-iphonesimulator/NativeDeviceExplorer.app"
+          APP_PATH="$RUNNER_TEMP/NativeDeviceExplorerBuild/Build/Products/Release-iphonesimulator/NativeDeviceExplorer.app"
 
           if [ ! -d "$APP_PATH" ]; then
             echo "NativeDeviceExplorer.app not found"
