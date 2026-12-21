@@ -1,5 +1,11 @@
+
 import React from 'react';
-import {View, Text, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Platform,
+} from 'react-native';
 
 import NativeBatteryView from './NativeBatteryView';
 
@@ -9,20 +15,38 @@ interface Props {
 }
 
 const BatteryCard = ({batteryLevel, isCharging}: Props) => {
+  const percentage =
+    batteryLevel !== null
+      ? Math.round(batteryLevel * 100)
+      : null;
+
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Battery Information</Text>
 
       {batteryLevel !== null ? (
         <>
-          <NativeBatteryView
-            batteryLevel={batteryLevel}
-            isCharging={isCharging ?? false}
-            style={styles.nativeView}
-          />
+          {Platform.OS === 'android' && isCharging !== null ? (
+            <NativeBatteryView
+              batteryLevel={batteryLevel}
+              isCharging={isCharging}
+              style={styles.nativeView}
+            />
+          ) : (
+            <View style={styles.iosBatteryContainer}>
+              <View style={styles.progressBackground}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {width: `${percentage}%`},
+                  ]}
+                />
+              </View>
+            </View>
+          )}
 
           <Text style={styles.percentage}>
-            Battery Level: {Math.round(batteryLevel * 100)}%
+            Battery Level: {percentage}%
           </Text>
         </>
       ) : (
@@ -32,7 +56,11 @@ const BatteryCard = ({batteryLevel, isCharging}: Props) => {
       )}
 
       {isCharging !== null && (
-        <Text style={styles.status}>
+        <Text
+          style={[
+            styles.status,
+            !isCharging && styles.notCharging,
+          ]}>
           {isCharging ? 'Currently charging' : 'Not charging'}
         </Text>
       )}
@@ -59,6 +87,22 @@ const styles = StyleSheet.create({
     height: 80,
     alignSelf: 'center',
   },
+  iosBatteryContainer: {
+    height: 80,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  progressBackground: {
+    height: 18,
+    backgroundColor: '#E2E8F0',
+    borderRadius: 9,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#2563EB',
+    borderRadius: 9,
+  },
   percentage: {
     marginTop: 8,
     textAlign: 'center',
@@ -71,6 +115,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '600',
     color: '#15803D',
+  },
+  notCharging: {
+    color: '#64748B',
   },
   empty: {
     color: '#94A3B8',
