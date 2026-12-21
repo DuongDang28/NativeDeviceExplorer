@@ -20,23 +20,20 @@ public class NativeDeviceInfo: NSObject {
 
     // MARK: - Battery Level
 
-    public func getBatteryLevel() -> NSNumber {
-        let device = UIDevice.current
+public func getBatteryLevel() -> NSNumber {
+    let device = UIDevice.current
+    device.isBatteryMonitoringEnabled = true
 
-        device.isBatteryMonitoringEnabled = true
+    let batteryLevel = device.batteryLevel
 
-        let batteryLevel = device.batteryLevel
-
-        // -1 means battery information is unavailable.
-        if batteryLevel < 0 {
-            return NSNumber(value: -1)
-        }
-
-        // Return battery percentage from 0 to 100.
-        let percentage = Int((batteryLevel * 100).rounded())
-
-        return NSNumber(value: percentage)
+    // -1 nghĩa là không lấy được mức pin.
+    if batteryLevel < 0 {
+        return NSNumber(value: -1)
     }
+
+    // Trả về giá trị từ 0 đến 1.
+    return NSNumber(value: Double(batteryLevel))
+}
 
     // MARK: - Charging Status
 

@@ -1,8 +1,10 @@
+
 import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
+  Platform,
 } from 'react-native';
 
 import NativeBatteryView from './NativeBatteryView';
@@ -12,76 +14,56 @@ interface Props {
   isCharging: boolean | null;
 }
 
-const BatteryCard: React.FC<Props> = ({
-  batteryLevel,
-  isCharging,
-}) => {
-  if (batteryLevel === null) {
-    return (
-      <View style={styles.card}>
-        <Text style={styles.title}>
-          Battery Information
-        </Text>
-
-        <Text style={styles.description}>
-          Press "Get Battery Level" to retrieve battery information.
-        </Text>
-      </View>
-    );
-  }
-
-  const percentage = Math.round(batteryLevel * 100);
-
-  const batteryColor =
-    percentage <= 20 ? '#DC2626' : '#16A34A';
+const BatteryCard = ({batteryLevel, isCharging}: Props) => {
+  const percentage =
+    batteryLevel !== null
+      ? Math.round(batteryLevel * 100)
+      : null;
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>
-        Battery Information
-      </Text>
+      <Text style={styles.title}>Battery Information</Text>
 
-      <View style={styles.header}>
+      {batteryLevel !== null ? (
+        <>
+          {Platform.OS === 'android' ? (
+            <NativeBatteryView
+              batteryLevel={batteryLevel}
+              isCharging={isCharging ?? false}
+              style={styles.nativeView}
+            />
+          ) : (
+            <View style={styles.iosBatteryContainer}>
+              <View style={styles.progressBackground}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {width: `${percentage}%`},
+                  ]}
+                />
+              </View>
+            </View>
+          )}
+
+          <Text style={styles.percentage}>
+            Battery Level: {percentage}%
+          </Text>
+        </>
+      ) : (
+        <Text style={styles.empty}>
+          Press "Get Battery Level" to retrieve battery information.
+        </Text>
+      )}
+
+      {isCharging !== null && (
         <Text
           style={[
-            styles.percentage,
-            { color: batteryColor },
-          ]}
-        >
-          {percentage}%
+            styles.status,
+            !isCharging && styles.notCharging,
+          ]}>
+          {isCharging ? 'Currently charging' : 'Not charging'}
         </Text>
-
-        <Text style={styles.description}>
-          {isCharging === null
-            ? 'Charging status not checked'
-            : isCharging
-              ? 'Charging'
-              : 'Not Charging'}
-        </Text>
-      </View>
-
-      <View style={styles.progressBackground}>
-        <View
-          style={[
-            styles.progress,
-            {
-              width: `${percentage}%`,
-              backgroundColor: batteryColor,
-            },
-          ]}
-        />
-      </View>
-
-      <Text style={styles.description}>
-        Battery Level
-      </Text>
-
-      {/* Android Fabric Native Component */}
-      <NativeBatteryView
-        batteryLevel={batteryLevel}
-        isCharging={isCharging ?? false}
-        style={styles.nativeBattery}
-      />
+      )}
     </View>
   );
 };
@@ -89,47 +71,57 @@ const BatteryCard: React.FC<Props> = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
+    padding: 16,
+    borderRadius: 12,
     marginBottom: 16,
     elevation: 3,
   },
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1E293B',
-    marginBottom: 18,
+    color: '#1D3557',
+    marginBottom: 16,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
+  nativeView: {
+    width: 220,
+    height: 80,
+    alignSelf: 'center',
   },
-  percentage: {
-    fontSize: 34,
-    fontWeight: 'bold',
+  iosBatteryContainer: {
+    height: 80,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
   },
   progressBackground: {
-    height: 12,
+    height: 18,
     backgroundColor: '#E2E8F0',
-    borderRadius: 10,
+    borderRadius: 9,
     overflow: 'hidden',
-    marginBottom: 12,
   },
-  progress: {
+  progressFill: {
     height: '100%',
-    borderRadius: 10,
+    backgroundColor: '#2563EB',
+    borderRadius: 9,
   },
-  description: {
+  percentage: {
+    marginTop: 8,
+    textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1D3557',
+  },
+  status: {
+    marginTop: 8,
+    textAlign: 'center',
+    fontWeight: '600',
+    color: '#15803D',
+  },
+  notCharging: {
     color: '#64748B',
-    fontSize: 12,
-    marginBottom: 8,
   },
-  nativeBattery: {
-    width: '100%',
-    height: 70,
-    marginTop: 10,
+  empty: {
+    color: '#94A3B8',
+    fontSize: 14,
   },
 });
 
