@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Platform} from 'react-native';
 import {
   ActivityIndicator,
@@ -29,8 +29,6 @@ const HomeScreen = () => {
 
   const [loading, setLoading] = useState<LoadingAction>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-const demoStarted = useRef(false);
 
   // Chuyển lỗi native thành thông báo dễ đọc.
 const getErrorMessage = (error: unknown): string => {
@@ -127,33 +125,112 @@ useEffect(() => {
   const wait = (ms: number) =>
     new Promise<void>(resolve => setTimeout(resolve, ms));
 
-const runDemo = async () => {
-  // Đảm bảo màn hình bắt đầu ở trạng thái trống.
-  setDeviceInfo(null);
-  setBatteryLevel(null);
-  setIsCharging(null);
-  setErrorMessage(null);
-  setLoading(null);
+  const runDemo = async () => {
+    setDeviceInfo(null);
+    setBatteryLevel(null);
+    setIsCharging(null);
+    setErrorMessage(null);
 
-  await wait(2500);
+    // Chờ màn hình hiển thị.
+    await wait(2500);
+    if (cancelled) return;
+
+// 1. Get Device Info
+setLoading('device');
+
+try {
+  const device = await DeviceInfoModule.getDeviceInfo();
+
+  console.log('iOS Device Info result:', device);
+
   if (cancelled) return;
 
-  // Chức năng 1: Get Device Info
-  await handleGetDeviceInfo();
-  await wait(5000);
+  if (!device || typeof device !== 'object') {
+    throw new Error('Native Module returned invalid device information.');
+  }
+
+  setDeviceInfo({
+    platform: device.platform,
+    model: device.model,
+    osVersion: device.osVersion,
+    manufacturer: device.manufacturer,
+    deviceName: device.deviceName,
+  });
+} catch (error: unknown) {
+  console.log('Get Device Info error:', error);
+
   if (cancelled) return;
 
-  // Chức năng 2: Get Battery Level
-  setDeviceInfo(null);
-  await handleGetBatteryLevel();
-  await wait(5000);
-  if (cancelled) return;
+  setErrorMessage(
+    `Get Device Info failed: ${getErrorMessage(error)}`,
+  );
+} finally {
+  if (!cancelled) {
+    setLoading(null);
+  }
+}
 
-  // Chức năng 3: Check Charging Status
-  setBatteryLevel(null);
-  await handleCheckCharging();
-  await wait(5000);
-};
+    await wait(5000);
+    if (cancelled) return;
+
+    // 2. Get Battery Level
+    setDeviceInfo(null);
+    setLoading('battery');
+    setErrorMessage(null);
+
+    try {
+      const level = await DeviceInfoModule.getBatteryLevel();
+
+      if (cancelled) return;
+
+      if (
+        typeof level !== 'number' ||
+        !Number.isFinite(level) ||
+        level < 0 ||
+        level > 1
+      ) {
+        throw new Error(
+          `Invalid battery level: ${level}. Expected 0 to 1.`,
+        );
+      }
+
+      setBatteryLevel(level);
+    } catch (error: unknown) {
+      if (!cancelled) {
+        setErrorMessage(
+          `Get Battery Level failed: ${getErrorMessage(error)}`,
+        );
+      }
+    } finally {
+      if (!cancelled) setLoading(null);
+    }
+
+    await wait(5000);
+    if (cancelled) return;
+
+    // 3. Check Charging Status
+    setBatteryLevel(null);
+    setLoading('charging');
+    setErrorMessage(null);
+
+    try {
+      const charging = await DeviceInfoModule.isCharging();
+
+      if (cancelled) return;
+
+      setIsCharging(charging);
+    } catch (error: unknown) {
+      if (!cancelled) {
+        setErrorMessage(
+          `Check Charging Status failed: ${getErrorMessage(error)}`,
+        );
+      }
+    } finally {
+      if (!cancelled) setLoading(null);
+    }
+
+    await wait(5000);
+  };
 
   runDemo();
 
