@@ -1,4 +1,4 @@
-// !$*UTF8*$!
+﻿// !$*UTF8*$!
 {
 	archiveVersion = 1;
 	classes = {
@@ -17,8 +17,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-        A10000000000000000000003 /* NativeDeviceInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDeviceInfo.swift; sourceTree = "<group>"; };
-        A10000000000000000000004 /* NativeDeviceExplorerDeviceInfo.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = NativeDeviceExplorerDeviceInfo.mm; sourceTree = "<group>"; };
+        A10000000000000000000003 /* NativeDeviceInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDeviceExplorer/NativeDeviceInfo.swift; sourceTree = "<group>"; };
+        A10000000000000000000004 /* NativeDeviceExplorerDeviceInfo.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = NativeDeviceExplorer/NativeDeviceExplorerDeviceInfo.mm; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* NativeDeviceExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NativeDeviceExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = NativeDeviceExplorer/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = NativeDeviceExplorer/Info.plist; sourceTree = "<group>"; };
