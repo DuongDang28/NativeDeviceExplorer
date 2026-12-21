@@ -1,6 +1,8 @@
 #import <Foundation/Foundation.h>
+
 #import <React/RCTBridgeModule.h>
 #import <ReactCommon/RCTTurboModule.h>
+#import <React_RCTAppDelegate/RCTAppDelegate.h>
 
 #import <NativeDeviceExplorerSpec/NativeDeviceExplorerSpec.h>
 #import "NativeDeviceExplorer-Swift.h"
