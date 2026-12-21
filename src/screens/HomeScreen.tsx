@@ -1,4 +1,5 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
+import {Platform} from 'react-native';
 import {
   ActivityIndicator,
   ScrollView,
@@ -28,6 +29,8 @@ const HomeScreen = () => {
 
   const [loading, setLoading] = useState<LoadingAction>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+const demoStarted = useRef(false);
 
   // Chuyển lỗi native thành thông báo dễ đọc.
 const getErrorMessage = (error: unknown): string => {
@@ -114,6 +117,48 @@ const getErrorMessage = (error: unknown): string => {
     }
   };
 
+useEffect(() => {
+  if (Platform.OS !== 'ios') {
+    return;
+  }
+
+  let cancelled = false;
+
+  const wait = (ms: number) =>
+    new Promise<void>(resolve => setTimeout(resolve, ms));
+
+  const runDemo = async () => {
+    // Chờ màn hình chính hiển thị.
+    await wait(2500);
+    if (cancelled) return;
+
+    // Demo 1: Lấy thông tin thiết bị.
+    await handleGetDeviceInfo();
+    if (cancelled) return;
+
+    await wait(3500);
+    if (cancelled) return;
+
+    // Demo 2: Lấy mức pin.
+    await handleGetBatteryLevel();
+    if (cancelled) return;
+
+    await wait(3500);
+    if (cancelled) return;
+
+    // Demo 3: Kiểm tra trạng thái sạc.
+    await handleCheckCharging();
+
+    await wait(3500);
+  };
+
+  runDemo();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
   const isLoading = loading !== null;
 
   return (
@@ -124,8 +169,7 @@ const getErrorMessage = (error: unknown): string => {
       <Text style={styles.heading}>Native Device Explorer</Text>
 
       <Text style={styles.description}>
-        Explore Android device information and battery status
-        through custom native code.
+        Explore device information and battery status through custom native code.
       </Text>
 
       {/* Các nút gọi Native Module */}
@@ -180,7 +224,7 @@ const getErrorMessage = (error: unknown): string => {
       />
 
       <Text style={styles.footer}>
-        React Native 0.88.1 • Android Native Module • Fabric Component
+        React Native 0.88.1 • Native TurboModule • Fabric Component
       </Text>
     </ScrollView>
   );

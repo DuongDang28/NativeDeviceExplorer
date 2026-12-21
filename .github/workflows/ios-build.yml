@@ -85,7 +85,7 @@ jobs:
           BUNDLE_ID=$(xcodebuild \
             -workspace ios/NativeDeviceExplorer.xcworkspace \
             -scheme NativeDeviceExplorer \
-            -configuration Debug \
+            -configuration Release \
             -sdk iphonesimulator \
             -showBuildSettings \
             | awk -F ' = ' '/ PRODUCT_BUNDLE_IDENTIFIER = / {print $2; exit}')
@@ -100,17 +100,33 @@ jobs:
           xcrun simctl install "$DEVICE_UDID" "$APP_PATH"
           xcrun simctl launch "$DEVICE_UDID" "$BUNDLE_ID"
 
-          sleep 15
+          # Đợi ứng dụng khởi chạy
+          sleep 3
 
+          # Bắt đầu ghi video màn hình iOS Simulator
+          xcrun simctl io "$DEVICE_UDID" recordVideo \
+            --codec=h264 NativeDeviceExplorer-Demo.mp4 &
+
+          VIDEO_PID=$!
+
+          # Chờ ứng dụng tự động thực hiện 3 chức năng
+          sleep 25
+
+          # Dừng ghi video
+          kill -INT "$VIDEO_PID"
+          wait "$VIDEO_PID" || true
+
+          # Chụp ảnh màn hình cuối cùng
           xcrun simctl io "$DEVICE_UDID" screenshot ios-simulator.png
 
-      - name: Upload iOS build artifacts
+      - name: Upload iOS Demo Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: NativeDeviceExplorer-iOS-Results
+          name: NativeDeviceExplorer-iOS-Demo
           path: |
             ios-build.log
             ios-simulator.png
+            NativeDeviceExplorer-Demo.mp4
           if-no-files-found: warn
           retention-days: 14
