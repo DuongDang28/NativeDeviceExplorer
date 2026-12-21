@@ -1,3 +1,4 @@
+
 {
   "name": "NativeDeviceExplorer",
   "version": "0.0.1",
@@ -39,12 +40,17 @@
   "engines": {
     "node": ">= 22.11.0"
   },
-    "codegenConfig": {
+  "codegenConfig": {
     "name": "NativeDeviceExplorerSpec",
     "type": "all",
     "jsSrcsDir": "specs",
     "android": {
       "javaPackageName": "com.nativedeviceexplorer"
+    },
+    "ios": {
+      "modulesProvider": {
+        "NativeDeviceExplorerDeviceInfo": "NativeDeviceExplorerDeviceInfo"
+      }
     }
   }
 }
